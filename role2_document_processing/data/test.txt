@@ -1,0 +1,7 @@
+Cognizant Documentation Chatbot
+
+This project processes different types of documents.
+It supports PDF, DOCX, PPTX, TXT, XLSX and CSV files.
+
+The chatbot can extract useful information from uploaded documents.
+Excel and CSV files can also be analyzed for numeric data.
