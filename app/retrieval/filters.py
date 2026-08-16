@@ -1,6 +1,6 @@
-# ======================================================
+# ============================================================
 # FILTER BY DOCUMENT
-# ======================================================
+# ============================================================
 
 def filter_by_document(
     results,
@@ -8,24 +8,18 @@ def filter_by_document(
 ):
 
     if not document_name:
-
         return results
 
     return [
-
         result
-
         for result in results
-
-        if result.get(
-            "document_name"
-        ) == document_name
+        if result.get("document_name") == document_name
     ]
 
 
-# ======================================================
+# ============================================================
 # FILTER BY DOCUMENT TYPE
-# ======================================================
+# ============================================================
 
 def filter_by_document_type(
     results,
@@ -33,24 +27,18 @@ def filter_by_document_type(
 ):
 
     if not document_type:
-
         return results
 
     return [
-
         result
-
         for result in results
-
-        if result.get(
-            "document_type"
-        ) == document_type
+        if result.get("document_type") == document_type
     ]
 
 
-# ======================================================
+# ============================================================
 # FILTER BY SOURCE TYPE
-# ======================================================
+# ============================================================
 
 def filter_by_source_type(
     results,
@@ -58,24 +46,18 @@ def filter_by_source_type(
 ):
 
     if not source_type:
-
         return results
 
     return [
-
         result
-
         for result in results
-
-        if result.get(
-            "source_type"
-        ) == source_type
+        if result.get("source_type") == source_type
     ]
 
 
-# ======================================================
+# ============================================================
 # REMOVE DUPLICATES
-# ======================================================
+# ============================================================
 
 def remove_duplicates(results):
 
@@ -85,13 +67,11 @@ def remove_duplicates(results):
 
     for result in results:
 
-        chunk_id = result.get(
-            "chunk_id"
-        )
+        chunk_id = result.get("chunk_id")
 
         # If chunk_id is missing,
-        # don't accidentally remove all
-        # missing-ID chunks.
+        # keep the result instead of treating
+        # every missing ID as the same chunk.
 
         if chunk_id is None:
 
@@ -100,7 +80,6 @@ def remove_duplicates(results):
             continue
 
         if chunk_id in seen:
-
             continue
 
         seen.add(chunk_id)
@@ -110,9 +89,28 @@ def remove_duplicates(results):
     return unique_results
 
 
-# ======================================================
+# ============================================================
+# SORT BY SCORE
+# ============================================================
+
+def sort_by_score(
+    results,
+    score_key="reranker_score"
+):
+
+    return sorted(
+        results,
+        key=lambda result: result.get(
+            score_key,
+            0.0
+        ),
+        reverse=True
+    )
+
+
+# ============================================================
 # APPLY ALL FILTERS
-# ======================================================
+# ============================================================
 
 def apply_filters(
     results,
@@ -121,20 +119,36 @@ def apply_filters(
     source_type=None
 ):
 
+    # --------------------------------------------------------
+    # Document filter
+    # --------------------------------------------------------
+
     results = filter_by_document(
         results,
         document_name
     )
+
+    # --------------------------------------------------------
+    # Document type filter
+    # --------------------------------------------------------
 
     results = filter_by_document_type(
         results,
         document_type
     )
 
+    # --------------------------------------------------------
+    # Source type filter
+    # --------------------------------------------------------
+
     results = filter_by_source_type(
         results,
         source_type
     )
+
+    # --------------------------------------------------------
+    # Remove duplicate chunks
+    # --------------------------------------------------------
 
     results = remove_duplicates(
         results

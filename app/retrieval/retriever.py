@@ -1,6 +1,9 @@
 from app.retrieval.embeddings import embed_query
 from app.retrieval.qdrant_store import QdrantStore
-from app.retrieval.config import DEFAULT_TOP_K
+
+from app.retrieval.config import (
+    DEFAULT_TOP_K
+)
 
 
 class Retriever:
@@ -10,7 +13,7 @@ class Retriever:
         self.store = QdrantStore()
 
     # ==================================================
-    # RETRIEVE
+    # DENSE RETRIEVAL
     # ==================================================
 
     def retrieve(
@@ -25,26 +28,26 @@ class Retriever:
                 "Query cannot be empty."
             )
 
-        # ----------------------------------------------
-        # Convert question into embedding
-        # ----------------------------------------------
+        # --------------------------------------------------
+        # QUERY EMBEDDING
+        # --------------------------------------------------
 
-        query_vector = embed_query(query)
+        query_vector = embed_query(
+            query
+        )
 
-        # ----------------------------------------------
-        # Search Qdrant
-        # ----------------------------------------------
+        # --------------------------------------------------
+        # QDRANT VECTOR SEARCH
+        # --------------------------------------------------
 
         results = self.store.search(
-
             query_vector=query_vector,
-
             limit=top_k
         )
 
-        # ----------------------------------------------
-        # Convert Qdrant result into our format
-        # ----------------------------------------------
+        # --------------------------------------------------
+        # FORMAT RESULTS
+        # --------------------------------------------------
 
         retrieved = []
 
@@ -55,7 +58,10 @@ class Retriever:
             retrieved.append({
 
                 "score":
-                    result.score,
+                    float(result.score),
+
+                "dense_score":
+                    float(result.score),
 
                 "point_id":
                     result.id,

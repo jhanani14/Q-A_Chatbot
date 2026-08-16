@@ -1,3 +1,5 @@
 qdrant-client
 numpy
 python-dotenv
+qdrant-client
+rank-bm25
